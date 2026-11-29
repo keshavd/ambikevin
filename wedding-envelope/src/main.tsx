@@ -61,11 +61,11 @@ function App() {
             {playing ? 'Pause music' : 'Play music'}
           </button>}
       </div>
-      <audio ref={music} preload="none"
+      <audio ref={music} preload="auto"
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)} onError={() => setPlaying(false)}>
-        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp.webm'} type={'audio/webm; codecs="opus"'} />
-        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp.mp3'} type="audio/mpeg" />
+        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp-cued.webm'} type={'audio/webm; codecs="opus"'} />
+        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp-cued.mp3'} type="audio/mpeg" />
       </audio>
     </section>
   </main>
