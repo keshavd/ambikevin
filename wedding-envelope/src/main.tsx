@@ -10,6 +10,15 @@ import './style.css'
 const audioBase = import.meta.env.BASE_URL + 'audio/'
 const photoBase = import.meta.env.BASE_URL + 'photos/'
 const [namePrefix, nameSuffix] = invitation.names[0].split('é')
+const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const webmAudio = audioBase + 'invitation-harp-cued.webm'
+const mp3Audio = audioBase + 'invitation-harp-cued.mp3'
+const supportsWebmAudio = Boolean(
+  document.createElement('audio').canPlayType('audio/webm; codecs="opus"'),
+)
+const primaryAudio = appleMobile || !supportsWebmAudio ? mp3Audio : webmAudio
+const fallbackAudio = primaryAudio === webmAudio ? mp3Audio : supportsWebmAudio ? webmAudio : null
 
 function App() {
   const [stage, setStage] = useState<Stage>('loading')
@@ -18,22 +27,41 @@ function App() {
   const arrival = useRef<HTMLDivElement>(null)
   const announcement = useRef<HTMLElement>(null)
   const music = useRef<HTMLAudioElement>(null)
+  const musicRequested = useRef(false)
   const foley = useRef<HTMLAudioElement>(null)
 
   useEffect(() => {
     if (stage === 'opened') announcement.current?.focus({ preventScroll: true })
   }, [stage])
 
+  const recoverMusic = (audio: HTMLAudioElement) => {
+    setPlaying(false)
+    if (!fallbackAudio || audio.getAttribute('src') !== primaryAudio) return
+    audio.src = fallbackAudio
+    if (musicRequested.current) startMusic(audio)
+  }
+
+  const startMusic = (audio: HTMLAudioElement) => {
+    const source = audio.getAttribute('src')
+    void audio.play().catch((error: DOMException) => {
+      if (audio.getAttribute('src') !== source || error.name === 'AbortError') return
+      if (error.name === 'NotSupportedError') recoverMusic(audio)
+      else setPlaying(false)
+    })
+  }
+
   const playMusic = () => {
-    void music.current?.play().catch(() => setPlaying(false))
+    musicRequested.current = true
+    if (music.current) startMusic(music.current)
   }
 
   const open = () => {
     if (stage !== 'closed' || !action.current) return
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    playMusic()
+    // Allow the music to own the audio session on mobile WebKit.
+    if (!appleMobile && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       void foley.current?.play().catch(() => {})
     }
-    playMusic()
     action.current()
   }
 
@@ -42,6 +70,7 @@ function App() {
       playMusic()
       return
     }
+    musicRequested.current = false
     music.current?.pause()
     foley.current?.pause()
   }
@@ -94,13 +123,11 @@ function App() {
         {playing ? 'Pause music' : 'Play music'}
       </button>}
 
-    <audio ref={music} preload="auto"
+    <audio ref={music} src={primaryAudio} preload="auto"
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-      onEnded={() => setPlaying(false)} onError={() => setPlaying(false)}>
-      <source src={audioBase + 'invitation-harp-cued.webm'} type={'audio/webm; codecs="opus"'} />
-      <source src={audioBase + 'invitation-harp-cued.mp3'} type="audio/mpeg" />
-    </audio>
-    <audio ref={foley} preload="auto" src={audioBase + 'wax-and-paper.mp3'} />
+      onEnded={() => { musicRequested.current = false; setPlaying(false) }}
+      onError={event => recoverMusic(event.currentTarget)} />
+    {!appleMobile && <audio ref={foley} preload="auto" src={audioBase + 'wax-and-paper.mp3'} />}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App />)
