@@ -9,6 +9,7 @@ import './style.css'
 
 const audioBase = import.meta.env.BASE_URL + 'audio/'
 const photoBase = import.meta.env.BASE_URL + 'photos/'
+const calendarBase = import.meta.env.BASE_URL + 'calendar/'
 const [namePrefix, nameSuffix] = invitation.names[0].split('é')
 const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -110,7 +111,10 @@ function App() {
         <div className="letter-events">
           {invitation.events.map(event => <section key={event.isoDate}>
             <h2>{event.title}</h2>
-            <time dateTime={event.isoDate}>{event.date}</time>
+            <a href={calendarBase + event.calendarFile} download
+              aria-label={`${event.date} — add ${event.title} to calendar`} title="Download calendar event">
+              <time dateTime={event.isoDate}>{event.date}</time>
+            </a>
           </section>)}
         </div>
         <p className="location">{invitation.location}</p>
@@ -119,9 +123,12 @@ function App() {
     </article>
 
     {(stage === 'opening' || stage === 'opened') &&
-      <button className="music-control" onClick={toggleMusic}>
-        {playing ? 'Pause music' : 'Play music'}
-      </button>}
+      <footer className="page-footer">
+        {stage === 'opened' && <a href="mailto:contact@ambikevin.ca">contact@ambikevin.ca</a>}
+        <button className="music-control" onClick={toggleMusic}>
+          {playing ? 'Pause music' : 'Play music'}
+        </button>
+      </footer>}
 
     <audio ref={music} src={primaryAudio} preload="auto"
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
