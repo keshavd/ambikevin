@@ -1,0 +1,80 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #3c2025;
+  background: #f6f0e7;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 46% 38%, #fcf7ef 5%, #f4ebdf 84%, #eee2d3 100%);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 65px;
+  margin: 0 clamp(18px, 5.5vw, 86px);
+  border-bottom: 1px solid #7a564629;
+  color: #694d44;
+  font: 500 .72rem/1.2 Arial, sans-serif;
+  letter-spacing: .23em;
+}
+.mark { font: 1.4rem/1 Georgia, serif; color: #9b6c43; }
+.experience {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(276px, 1fr) auto;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  padding: clamp(22px, 4.8vh, 60px) 0 clamp(23px, 4.7vh, 57px);
+}
+.heading { position: relative; z-index: 1; padding: 0 18px; }
+h1 { margin: 0; font-size: clamp(3.15rem, 7.4vw, 6.5rem); line-height: .96; font-weight: 400; letter-spacing: -.069em; }
+.heading p { margin: 17px 0 0; color: #73554c; font-size: clamp(1rem, 2vw, 1.18rem); font-style: italic; }
+.stage { position: relative; width: 100%; height: clamp(276px, 56vh, 620px); }
+.stage canvas { display: block; }
+.surface {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(66%, 730px);
+  height: 62%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.surface:disabled { pointer-events: none; }
+.controls { position: relative; z-index: 1; }
+.action {
+  min-width: 194px;
+  min-height: 47px;
+  padding: 13px 22px;
+  border: 1px solid #582231;
+  background: #582231;
+  border-radius: 2px;
+  color: #fff7eb;
+  cursor: pointer;
+  font: 500 .76rem/1.2 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  transition: background-color .2s, border-color .2s;
+}
+.action:hover { background: #782f44; border-color: #782f44; }
+.action:disabled { cursor: progress; }
+.action:focus-visible { outline: 2px solid #966431; outline-offset: 4px; }
+.controls p { margin: 12px 0 0; min-height: 1.3em; color: #72554b; font-size: .95rem; font-style: italic; }
+.fallback { color: #582231; padding: 70px 20px; }
+@media (max-width: 550px) {
+  header { min-height: 54px; }
+  .experience { padding-top: 35px; }
+  .stage { height: clamp(270px, 52vh, 480px); }
+}
+@media (prefers-reduced-motion: reduce) { .action { transition: none; } }
