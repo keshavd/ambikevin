@@ -79,20 +79,21 @@ export function Envelope({api, onStage, arrival, announcement}: {
       lower: paper('#ebdfca', .58),
       flap: embroider(paper('#ebdeca', .52), laceFlap),
       creasePaper: paper('#ebdeca', .52),
-      ivory: paper('#f7e9d2', .46),
+      ivory: paper('#faf3e6', .46),
       gold: new THREE.MeshPhysicalMaterial({
-        color: '#a66d29', metalness: .32, roughness: .30, clearcoat: .58,
-        clearcoatRoughness: .22, transmission: .05, thickness: .11, ior: 1.46,
+        color: '#c6a05d', metalness: .48, roughness: .32, clearcoat: .42,
+        clearcoatRoughness: .22, ior: 1.46,
       }),
       stamp: new THREE.MeshPhysicalMaterial({
-        color: '#bd8841', metalness: .30, roughness: .45, clearcoat: .20, clearcoatRoughness: .31,
+        color: '#dcc18a', metalness: .45, roughness: .38, clearcoat: .20, clearcoatRoughness: .31,
       }),
       foil: new THREE.MeshPhysicalMaterial({
-        color: '#cfa96e', metalness: .83, roughness: .33, clearcoat: .25, clearcoatRoughness: .24,
+        color: '#c6a05d', metalness: .73, roughness: .37, clearcoat: .25, clearcoatRoughness: .24,
       }),
     }
   }, [textures])
   const scale = Math.min(size.width / 575, size.height / 740, 1.13)
+  const shadowSize = size.width < 700 ? 1024 : 2048
   const letterScale = Math.min((size.width - 38) / (cameraZoom * cardWidth),
     (size.height - 90) / (cameraZoom * cardHeight), 1.66)
   const framing = useRef({ scale, letterScale })
@@ -145,6 +146,8 @@ export function Envelope({api, onStage, arrival, announcement}: {
       .to(seal.current.position, { z: .411, duration: .16, ease: 'sine.inOut' }, 0)
       .to(seal.current.position, { x: .27, y: -.61, z: .53, duration: .35, ease: 'power2.out' }, .16)
       .to(seal.current.rotation, { x: .44, y: -.58, z: .22, duration: .35 }, .16)
+      // Lift the envelope just enough for the flap to swing clear of the tabletop.
+      .to([assembly.current.position, cardRig.current.position], { z: 0, duration: .77, ease: 'sine.inOut' }, .22)
       .to(seal.current.position, { x: 1.32, y: -1.30, z: .36, duration: .65, ease: 'power2.out' }, .51)
       .to(seal.current.rotation, { x: .014, y: .02, z: -.24, duration: .65 }, .51)
       .to(folding.current.rotation, { x: -Math.PI + .07, duration: 1.1, ease: 'power2.inOut' }, .29)
@@ -161,7 +164,9 @@ export function Envelope({api, onStage, arrival, announcement}: {
       .set(envelopeMaterials, { transparent: true }, 2.26)
       .to(envelopeMaterials, { opacity: 0, duration: .72, ease: 'sine.inOut' }, 2.26)
       .to(assembly.current.position, { y: -5.5, duration: .58, ease: 'power1.in' }, 2.71)
-      .to(card.current.position, { y: 3.12, z: .28, duration: .79, ease: 'power2.out' }, 2.71)
+      .to(card.current.position, { y: 3.12, duration: .79, ease: 'power2.out' }, 2.71)
+      .to(card.current.position, { z: .22, duration: .26, ease: 'power2.out' }, 2.71)
+      .to(card.current.position, { z: -.475, duration: .53, ease: 'sine.inOut' }, 2.97)
       .to(presentation.current, { amount: 1, duration: .79, ease: 'power2.out' }, 2.71)
       .to(announcement.current, { opacity: 1, duration: .59, ease: 'sine.out' }, 2.91)
     api.current = () => {
@@ -179,44 +184,44 @@ export function Envelope({api, onStage, arrival, announcement}: {
 
   return <>
     <ambientLight intensity={.12} />
-    <directionalLight position={[-1.35, 2.05, 9]} intensity={2.25} castShadow
-      shadow-mapSize={[512, 512]} shadow-camera-left={-5} shadow-camera-right={5}
-      shadow-camera-top={5} shadow-camera-bottom={-6} shadow-bias={-.0003}
-      shadow-radius={4} shadow-intensity={.62} />
-    <directionalLight position={[5, 2, 1.6]} intensity={.72} color="#fff0dc" />
+    <directionalLight key={shadowSize} position={[-3.55, 4.35, 7.4]} intensity={2.5} castShadow
+      shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-left={-5} shadow-camera-right={5}
+      shadow-camera-top={5} shadow-camera-bottom={-6} shadow-bias={-.00025}
+      shadow-normalBias={.012} shadow-radius={shadowSize / 256} shadow-intensity={.73} />
+    <directionalLight position={[5, 2, 1.6]} intensity={.45} color="#fff4e5" />
     <Environment resolution={128}>
       <Lightformer intensity={3.1} color="#fff1de" position={[-3,4,5]} scale={[6,4,1]} target={[0,0,0]} />
       <Lightformer intensity={1.6} color="#fff8f0" position={[5,4,2]} scale={[2,5,1]} target={[0,0,0]} />
       <Lightformer intensity={.7} color="#fff3e8" position={[0,-4,4]} scale={[5,2,1]} target={[0,0,0]} />
     </Environment>
-    <mesh receiveShadow position-z={-.63}>
+    <mesh receiveShadow position-z={-.56 * scale}>
       <planeGeometry args={[50, 50]} />
-      <shadowMaterial color="#49312a" opacity={.18} />
+      <shadowMaterial color="#49312a" opacity={.22} depthWrite={false} />
     </mesh>
     <group scale={scale}>
-      <group ref={cardRig} rotation={[.055,-.04,-.048]}>
+      <group ref={cardRig} position-z={-.24} rotation={[.035,-.025,-.048]}>
         <group ref={card} position={[0,-.10,.006]}>
-          <mesh castShadow geometry={model.card} material={model.ivory} />
+          <mesh castShadow receiveShadow geometry={model.card} material={model.ivory} />
           <group position-z={cardDepth + cardBevel + .002}>
             {[-1, 1].map(side => <group key={side}>
               <mesh position-y={side * foilHeight / 2} material={model.foil}>
-                <planeGeometry args={[foilWidth, .008]} />
+                <planeGeometry args={[foilWidth, .011]} />
               </mesh>
               <mesh position-x={side * foilWidth / 2} material={model.foil}>
-                <planeGeometry args={[.008, foilHeight + .008]} />
+                <planeGeometry args={[.011, foilHeight + .011]} />
               </mesh>
             </group>)}
           </group>
         </group>
       </group>
-      <group ref={assembly} rotation={[.055,-.04,-.048]}>
-        <mesh castShadow geometry={model.backing} material={model.envelope} position-z={-.095} />
-        <mesh geometry={model.left} material={model.side} position-z={.151} />
-        <mesh geometry={model.right} material={model.side} position-z={.155} />
-        <mesh geometry={model.pocket} material={model.lower} position-z={.19} />
+      <group ref={assembly} position-z={-.24} rotation={[.035,-.025,-.048]}>
+        <mesh castShadow receiveShadow geometry={model.backing} material={model.envelope} position-z={-.095} />
+        <mesh castShadow receiveShadow geometry={model.left} material={model.side} position-z={.151} />
+        <mesh castShadow receiveShadow geometry={model.right} material={model.side} position-z={.155} />
+        <mesh castShadow receiveShadow geometry={model.pocket} material={model.lower} position-z={.19} />
         <group ref={folding} position={[0,hingeY,hingeZ]}>
           <mesh geometry={model.crease} material={model.creasePaper} />
-          <mesh castShadow geometry={model.fold} material={model.flap} position-z={foldDepth} />
+          <mesh castShadow receiveShadow geometry={model.fold} material={model.flap} position-z={foldDepth} />
         </group>
         <group ref={seal} position={[.01,-.28,.344]} rotation={[.025,-.042,.12]}>
           <mesh castShadow geometry={model.wax} material={model.gold} />

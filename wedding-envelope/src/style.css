@@ -1,7 +1,7 @@
 :root {
   font-family: Georgia, 'Times New Roman', serif;
-  color: #421e2a;
-  background: #f6f0e7;
+  color: #512b38;
+  background: #e9e1d5;
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
@@ -15,7 +15,9 @@ p, h1, h2 { margin: 0; }
   overflow: hidden;
   isolation: isolate;
   text-align: center;
-  background: radial-gradient(ellipse at 49% 40%, #fdf8ef 7%, #f4ebdf 79%, #eee2d3 100%);
+  background:
+    radial-gradient(ellipse at 48% 40%, #fff8eb70 0%, #fff8eb26 52%, #a4876930 100%),
+    url('/textures/marble-ivory.webp') center / cover no-repeat #e9e1d5;
 }
 .stage canvas { display: block; }
 .arrival {
@@ -31,7 +33,7 @@ p, h1, h2 { margin: 0; }
   transform: translateY(-100%);
 }
 .eyebrow {
-  color: #744837;
+  color: #805443;
   font: 600 .72rem/1.2 system-ui, sans-serif;
   text-transform: uppercase;
   letter-spacing: .26em;
@@ -101,10 +103,32 @@ p, h1, h2 { margin: 0; }
   display: grid;
   justify-items: center;
   margin: 2.2cqh 0 2.6cqh;
-  color: #572536;
+  color: #512b38;
   font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.82 'Pinyon Script', Georgia, serif;
 }
-.letter-copy h1 i { font-size: .57em; line-height: .92; font-style: normal; }
+.letter-copy h1 i { font-size: .68em; line-height: .92; font-style: normal; }
+.name-accent { position: relative; }
+.name-accent::before { content: 'e'; }
+.name-accent::after {
+  content: '';
+  position: absolute;
+  left: .115em;
+  top: .39em;
+  width: .14em;
+  height: .022em;
+  border-radius: 80% 20%;
+  background: currentColor;
+  transform: rotate(-53deg);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .letter-hero {
   display: block;
   width: 100%;
@@ -117,10 +141,10 @@ p, h1, h2 { margin: 0; }
   background: #ddcab3;
   outline: 1px solid #d2bb97;
 }
-.letter-events { display: grid; gap: 2.25cqh; }
+.letter-events { display: grid; gap: 2.85cqh; }
 .letter-events h2 {
   margin-bottom: .37em;
-  color: #754630;
+  color: #805443;
   font: 600 clamp(.66rem, 2.7cqw, .78rem)/1.1 system-ui, sans-serif;
   text-transform: uppercase;
   letter-spacing: .15em;

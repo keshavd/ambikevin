@@ -9,6 +9,7 @@ import './style.css'
 
 const audioBase = import.meta.env.BASE_URL + 'audio/'
 const photoBase = import.meta.env.BASE_URL + 'photos/'
+const [namePrefix, nameSuffix] = invitation.names[0].split('é')
 
 function App() {
   const [stage, setStage] = useState<Stage>('loading')
@@ -50,7 +51,6 @@ function App() {
       camera={{ position: [0, 0, 14], zoom: cameraZoom, near: .1, far: 80 }}
       style={{ position: 'absolute', inset: 0 }}
       dpr={[1, 1.75]} frameloop="demand" gl={{alpha: true, antialias: true}}
-      onCreated={({ gl }) => { gl.transmissionResolutionScale = .5 }}
       fallback={<p className="fallback">A WebGL-enabled browser is required to open the envelope.</p>}>
       <Envelope api={action} onStage={setStage} arrival={arrival} announcement={announcement} />
     </Canvas>
@@ -71,8 +71,8 @@ function App() {
       inert={stage !== 'opened'}>
       <div className="letter-copy">
         <p className="eyebrow">Save the Dates</p>
-        <h1 id="couple">
-          <span>{invitation.names[0]}</span>
+        <h1 id="couple" aria-label={invitation.names.join(' & ')}>
+          <span>{namePrefix}<span className="name-accent"><span className="sr-only">é</span></span>{nameSuffix}</span>
           <i>&amp;</i>
           <span>{invitation.names[1]}</span>
         </h1>
