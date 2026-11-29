@@ -107,27 +107,17 @@ p, h1, h2 { margin: 0; }
   font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.82 'Pinyon Script', Georgia, serif;
 }
 .letter-copy h1 i { font-size: .68em; line-height: .92; font-style: normal; }
-.name-accent { position: relative; }
-.name-accent::before { content: 'e'; }
-.name-accent::after {
+.accented-e { position: relative; }
+.accented-e::after {
   content: '';
   position: absolute;
-  left: .115em;
-  top: .39em;
-  width: .14em;
-  height: .022em;
-  border-radius: 80% 20%;
+  left: 55%;
+  top: .42em;
+  width: .13em;
+  height: .025em;
+  border-radius: 50%;
   background: currentColor;
-  transform: rotate(-53deg);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  transform: translateX(-50%) rotate(-48deg);
 }
 .letter-hero {
   display: block;

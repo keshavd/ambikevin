@@ -102,7 +102,7 @@ function App() {
       <div className="letter-copy">
         <p className="eyebrow">Save the Dates</p>
         <h1 id="couple" aria-label={invitation.names.join(' & ')}>
-          <span>{namePrefix}<span className="name-accent"><span className="sr-only">é</span></span>{nameSuffix}</span>
+          <span>{namePrefix}<span className="accented-e">e</span>{nameSuffix}</span>
           <i>&amp;</i>
           <span>{invitation.names[1]}</span>
         </h1>
