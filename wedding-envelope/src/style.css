@@ -88,7 +88,7 @@ p, h1, h2 { margin: 0; }
 .stage[data-stage="opened"] .announcement { pointer-events: auto; }
 .letter-copy {
   height: 100%;
-  padding: 5cqh 8cqw;
+  padding: 4.2cqh 8cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,34 +100,23 @@ p, h1, h2 { margin: 0; }
 .letter-copy h1 {
   display: grid;
   justify-items: center;
-  margin: 2.7cqh 0 3cqh;
+  margin: 2.2cqh 0 2.3cqh;
   color: #572536;
   font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.82 'Pinyon Script', Georgia, serif;
 }
 .letter-copy h1 i { font-size: .57em; line-height: .92; font-style: normal; }
-.letter-photos {
-  display: grid;
-  grid-template-columns: .85fr 2.1fr;
-  gap: 1.7cqw;
+.letter-hero {
+  display: block;
   width: 100%;
-  aspect-ratio: 3.02;
+  height: auto;
+  aspect-ratio: 2.16;
+  object-fit: cover;
+  object-position: center 44%;
   flex: none;
-  margin-bottom: 3cqh;
-}
-.letter-photos > div {
-  position: relative;
-  overflow: hidden;
+  margin-top: 2.4cqh;
   background: #ddcab3;
   outline: 1px solid #d2bb97;
 }
-.letter-photos img {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: auto;
-}
-.photo-portrait img { width: 161%; transform: translate(-50%, -12.7%); }
-.photo-toronto img { width: 110%; transform: translate(-50%, -15.3%); }
 .letter-events { display: grid; gap: 2.25cqh; }
 .letter-events h2 {
   margin-bottom: .37em;
@@ -138,7 +127,7 @@ p, h1, h2 { margin: 0; }
 }
 .letter-events time { font-size: clamp(.95rem, 4.6cqw, 1.27rem); }
 .location {
-  margin-top: 2.3cqh;
+  margin-top: 1.9cqh;
   font-size: clamp(.92rem, 4.2cqw, 1.18rem);
   font-style: italic;
 }
