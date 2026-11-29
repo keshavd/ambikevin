@@ -4,13 +4,12 @@ import { Canvas } from '@react-three/fiber'
 import { PCFShadowMap } from 'three'
 import { Envelope, type Stage } from './Envelope'
 import { cameraZoom, invitation } from './invitation'
-import '@fontsource/pinyon-script/latin-400.css'
+import '@fontsource/alex-brush/latin-400.css'
 import './style.css'
 
 const audioBase = import.meta.env.BASE_URL + 'audio/'
 const photoBase = import.meta.env.BASE_URL + 'photos/'
 const calendarBase = import.meta.env.BASE_URL + 'calendar/'
-const [namePrefix, nameSuffix] = invitation.names[0].split('é')
 const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const webmAudio = audioBase + 'invitation-harp-cued.webm'
@@ -102,7 +101,7 @@ function App() {
       <div className="letter-copy">
         <p className="eyebrow">Save the Dates</p>
         <h1 id="couple" aria-label={invitation.names.join(' & ')}>
-          <span>{namePrefix}<span className="accented-e">e</span>{nameSuffix}</span>
+          <span>{invitation.names[0]}</span>
           <i>&amp;</i>
           <span>{invitation.names[1]}</span>
         </h1>

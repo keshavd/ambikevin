@@ -104,21 +104,9 @@ p, h1, h2 { margin: 0; }
   justify-items: center;
   margin: 2.2cqh 0 2.6cqh;
   color: #512b38;
-  font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.82 'Pinyon Script', Georgia, serif;
+  font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.9 'Alex Brush', Georgia, serif;
 }
 .letter-copy h1 i { font-size: .68em; line-height: .92; font-style: normal; }
-.accented-e { position: relative; }
-.accented-e::after {
-  content: '';
-  position: absolute;
-  left: 55%;
-  top: .42em;
-  width: .13em;
-  height: .025em;
-  border-radius: 50%;
-  background: currentColor;
-  transform: translateX(-50%) rotate(-48deg);
-}
 .letter-hero {
   display: block;
   width: 100%;
