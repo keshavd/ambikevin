@@ -28,7 +28,7 @@ const textureSources = {
   roughnessMap: textureBase + 'paper-roughness.webp',
   aoMap: textureBase + 'paper-ao.webp',
   laceFlap: textureBase + 'lace-flap.webp',
-  laceWings: textureBase + 'lace-wings.webp',
+  laceWings: textureBase + 'lace-panels.webp',
 }
 
 export function Envelope({api, onStage, arrival, announcement}: {
