@@ -120,6 +120,7 @@ export function Envelope({api, onStage}: {
       .to(card.current.position, { y: 1.47, duration: 1.02, ease: 'power2.inOut' }, 1.49)
       .to(assembly.current.position, { y: -.93, duration: 1.65, ease: 'power2.inOut' }, .78)
       .to(assembly.current.rotation, { x: .066, y: 0, z: -.018, duration: 1.55, ease: 'power2.inOut' }, .78)
+      .timeScale(.85)
     api.current = () => {
       if (timeline.isActive()) return
       if (timeline.progress() === 1) {
