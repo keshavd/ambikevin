@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import gsap from 'gsap'
+import { laceTexture, laceUV } from './lace'
 import { flapGeometry, flexFlap, sheet } from './paper'
 import { cameraZoom, cardHeight, cardWidth } from './invitation'
 import { engravedLine, monogram, waxGeometry } from './seal'
@@ -55,20 +56,30 @@ export function Envelope({api, onStage, arrival, announcement}: {
       color, ...maps, normalScale: new THREE.Vector2(normalScale, normalScale),
       roughness: 1, aoMapIntensity: .48, metalness: 0,
     })
+    const lace = (flapped: boolean) => {
+      const texture = laceTexture(flapped, hingeY)
+      return new THREE.MeshStandardMaterial({
+        map: texture, bumpMap: texture, bumpScale: .027, roughness: .94,
+        alphaTest: .27, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      })
+    }
     return {
       backing: sheet(rectangle(2.62, 1.66), .037, .024),
-      left: sheet([[-2.61,-1.64], [-.13,-.48], [-2.61,1.64]], .019, .015),
-      right: sheet([[2.61,-1.64], [.13,-.48], [2.61,1.64]], .019, .015),
-      pocket: sheet([[-2.60,-1.65],[2.60,-1.65],[2.60,.69],[1.08,.23],[.24,-.02],[-.13,-.04],[-1.05,.21],[-2.60,.69]], .031, .015),
-      fold: flapGeometry(),
+      left: laceUV(sheet([[-2.61,-1.64], [-.13,-.48], [-2.61,1.64]], .019, .015)),
+      right: laceUV(sheet([[2.61,-1.64], [.13,-.48], [2.61,1.64]], .019, .015)),
+      pocket: sheet([[-2.60,-1.65],[2.60,-1.65],[2.60,-1.37],[1.58,-.78],
+        [.74,-.36],[.04,-.23],[-.74,-.36],[-1.58,-.78],[-2.60,-1.37]], .031, .015),
+      fold: laceUV(flapGeometry(), hingeY),
       crease: sheet(rectangle(2.624, .0095), foldDepth, 0),
       card: sheet(rectangle(cardWidth / 2, cardHeight / 2), cardDepth, cardBevel),
       wax: waxGeometry(),
       monogram: monogram.map(points => engravedLine(points, .012)),
-      burgundy: paper('#6f1e35', .60),
-      side: paper('#70192f', .60),
-      lower: paper('#752039', .60),
-      flap: paper('#79233b', .60),
+      envelope: paper('#deceb3', .58),
+      side: paper('#c7b495', .58),
+      lower: paper('#ebdfca', .58),
+      flap: paper('#f0e5d3', .58),
+      laceWings: lace(false),
+      laceFlap: lace(true),
       ivory: paper('#f7e9d2', .46),
       gold: new THREE.MeshPhysicalMaterial({
         color: '#a66d29', metalness: .32, roughness: .30, clearcoat: .58,
@@ -127,7 +138,7 @@ export function Envelope({api, onStage, arrival, announcement}: {
         onStage('opened')
       },
     })
-    const envelopeMaterials = [model.burgundy, model.side, model.lower, model.flap, model.gold, model.stamp]
+    const envelopeMaterials = [model.envelope, model.side, model.lower, model.flap, model.gold, model.stamp, model.laceWings, model.laceFlap]
     timeline
       .to(arrival.current, { opacity: 0, y: -12, duration: .62, ease: 'sine.out' }, 0)
       .to(bend, { tension: .16, duration: .16, ease: 'sine.inOut', onUpdate: refresh }, 0)
@@ -199,13 +210,16 @@ export function Envelope({api, onStage, arrival, announcement}: {
         </group>
       </group>
       <group ref={assembly} rotation={[.055,-.04,-.048]}>
-        <mesh castShadow geometry={model.backing} material={model.burgundy} position-z={-.095} />
+        <mesh castShadow geometry={model.backing} material={model.envelope} position-z={-.095} />
         <mesh geometry={model.left} material={model.side} position-z={.151} />
         <mesh geometry={model.right} material={model.side} position-z={.155} />
+        <mesh geometry={model.left} material={model.laceWings} position-z={.153} />
+        <mesh geometry={model.right} material={model.laceWings} position-z={.157} />
         <mesh geometry={model.pocket} material={model.lower} position-z={.19} />
         <group ref={folding} position={[0,hingeY,hingeZ]}>
           <mesh geometry={model.crease} material={model.flap} />
           <mesh castShadow geometry={model.fold} material={model.flap} position-z={foldDepth} />
+          <mesh geometry={model.fold} material={model.laceFlap} position-z={foldDepth + .002} />
         </group>
         <group ref={seal} position={[.01,-.28,.344]} rotation={[.025,-.042,.12]}>
           <mesh castShadow geometry={model.wax} material={model.gold} />
