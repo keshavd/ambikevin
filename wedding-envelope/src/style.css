@@ -1,102 +1,144 @@
 :root {
   font-family: Georgia, 'Times New Roman', serif;
-  color: #3c2025;
+  color: #421e2a;
   background: #f6f0e7;
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-main {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  background: radial-gradient(ellipse at 46% 38%, #fcf7ef 5%, #f4ebdf 84%, #eee2d3 100%);
-}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  min-height: 65px;
-  margin: 0 clamp(18px, 5.5vw, 86px);
-  border-bottom: 1px solid #7a564629;
-  color: #694d44;
-  font: 500 .72rem/1.2 Arial, sans-serif;
-  letter-spacing: .23em;
-}
-.mark { font: 1.4rem/1 Georgia, serif; color: #9b6c43; }
-.experience {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto minmax(276px, 1fr) auto;
-  justify-items: center;
-  align-content: center;
+p, h1, h2 { margin: 0; }
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 465px;
+  overflow: hidden;
+  isolation: isolate;
   text-align: center;
-  padding: clamp(22px, 4.8vh, 60px) 0 clamp(23px, 4.7vh, 57px);
+  background: radial-gradient(ellipse at 49% 40%, #fdf8ef 7%, #f4ebdf 79%, #eee2d3 100%);
 }
-.heading { position: relative; z-index: 1; padding: 0 18px; }
-h1 { margin: 0; font-size: clamp(3.15rem, 7.4vw, 6.5rem); line-height: .96; font-weight: 400; letter-spacing: -.069em; }
-.heading p { margin: 17px 0 0; color: #73554c; font-size: clamp(1rem, 2vw, 1.18rem); font-style: italic; }
-.stage { position: relative; width: 100%; height: clamp(276px, 56vh, 620px); }
 .stage canvas { display: block; }
-.surface {
+.arrival {
+  --envelope-unit: min(16.7vw, 13vh, 109px);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arrival-heading {
+  position: absolute;
+  inset-inline: 14px;
+  top: calc(50% - var(--envelope-unit) * 2.13);
+  transform: translateY(-100%);
+}
+.eyebrow {
+  color: #744837;
+  font: 600 .72rem/1.2 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .26em;
+}
+.arrival-heading h1 {
+  margin-top: 11px;
+  color: #3c2025;
+  font-size: clamp(3.45rem, 10.5vw, 7.15rem);
+  line-height: .9;
+  font-weight: 400;
+  letter-spacing: -.074em;
+}
+.arrival-heading i { font-size: .72em; font-weight: 400; }
+.envelope-button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(var(--envelope-unit) * 5.46);
+  height: calc(var(--envelope-unit) * 3.68);
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #653e37;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.envelope-button:disabled { pointer-events: none; }
+.envelope-button span {
+  position: absolute;
+  top: calc(100% + 17px);
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  font: italic 1.07rem/1.3 Georgia, serif;
+}
+.envelope-button:not(:disabled):hover span { text-decoration: underline; text-underline-offset: .2em; }
+.envelope-button:focus-visible, .music-control:focus-visible {
+  outline: 2px solid #966431;
+  outline-offset: 5px;
+}
+.announcement {
   position: absolute;
   top: 50%;
   left: 50%;
-  translate: -50% -50%;
-  width: min(66%, 730px);
-  height: 62%;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  translate: 0;
+  width: min(88vw, 443px);
+  height: min(88svh, 488px);
+  container-type: size;
+  opacity: 0;
+  pointer-events: none;
+  outline: none;
 }
-.surface:disabled { pointer-events: none; }
-.controls { position: relative; z-index: 1; }
-.action {
-  min-width: 194px;
-  min-height: 47px;
-  padding: 13px 22px;
-  border: 1px solid #582231;
-  background: #582231;
-  border-radius: 2px;
-  color: #fff7eb;
-  cursor: pointer;
-  font: 500 .76rem/1.2 Arial, sans-serif;
+.stage[data-stage="opened"] .announcement { pointer-events: auto; }
+.letter-copy {
+  height: 100%;
+  padding: 8cqh 8cqw 7cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-wrap: balance;
+}
+.letter-copy .eyebrow { font-size: clamp(.68rem, 2.9cqw, .81rem); }
+.letter-copy h1 {
+  display: grid;
+  justify-items: center;
+  margin: 3.5cqh 0 3.7cqh;
+  color: #572536;
+  font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.82 'Pinyon Script', Georgia, serif;
+}
+.letter-copy h1 i { font-size: .57em; line-height: .92; font-style: normal; }
+.letter-events { display: grid; gap: 2.8cqh; }
+.letter-events h2 {
+  margin-bottom: .37em;
+  color: #754630;
+  font: 600 clamp(.66rem, 2.7cqw, .78rem)/1.1 system-ui, sans-serif;
   text-transform: uppercase;
-  letter-spacing: .16em;
-  transition: background-color .2s, border-color .2s;
+  letter-spacing: .15em;
 }
-.action:hover { background: #782f44; border-color: #782f44; }
-.action:disabled { cursor: progress; }
-.action:focus-visible { outline: 2px solid #966431; outline-offset: 4px; }
-.controls p { margin: 12px 0 0; min-height: 1.3em; color: #72554b; font-size: .95rem; font-style: italic; }
+.letter-events time { font-size: clamp(.95rem, 4.6cqw, 1.27rem); }
+.location {
+  margin-top: 3.5cqh;
+  font-size: clamp(.92rem, 4.2cqw, 1.18rem);
+  font-style: italic;
+}
+.invitation-note {
+  margin-top: 2.8cqh;
+  font-size: clamp(.7rem, 3.05cqw, .86rem);
+  color: #765447;
+}
 .music-control {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(9px, env(safe-area-inset-bottom));
   min-height: 44px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border: 0;
   background: transparent;
-  color: #582231;
+  color: #653e37;
   cursor: pointer;
-  font: inherit;
+  font: italic .86rem/1.2 Georgia, serif;
   text-decoration: underline;
   text-underline-offset: .18em;
 }
-.music-control:focus-visible { outline: 2px solid #966431; outline-offset: 2px; }
-.fallback { color: #582231; padding: 70px 20px; }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.fallback { padding: 2rem; }
+@media (max-height: 570px) {
+  .arrival-heading h1 { font-size: clamp(2.6rem, 8vh, 4.6rem); }
+  .letter-copy h1 { font-size: clamp(1.9rem, 11.7cqw, 3.2rem); }
 }
-@media (max-width: 550px) {
-  header { min-height: 54px; }
-  .experience { padding-top: 35px; }
-  .stage { height: clamp(270px, 52vh, 480px); }
-}
-@media (prefers-reduced-motion: reduce) { .action { transition: none; } }

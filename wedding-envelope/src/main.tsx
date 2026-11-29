@@ -1,73 +1,103 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Canvas } from '@react-three/fiber'
+import { PCFShadowMap } from 'three'
 import { Envelope, type Stage } from './Envelope'
-import { invitation } from './invitation'
+import { cameraZoom, invitation } from './invitation'
 import '@fontsource/pinyon-script/latin-400.css'
 import './style.css'
+
+const audioBase = import.meta.env.BASE_URL + 'audio/'
 
 function App() {
   const [stage, setStage] = useState<Stage>('loading')
   const [playing, setPlaying] = useState(false)
   const action = useRef<(() => void) | null>(null)
+  const arrival = useRef<HTMLDivElement>(null)
+  const announcement = useRef<HTMLElement>(null)
   const music = useRef<HTMLAudioElement>(null)
+  const foley = useRef<HTMLAudioElement>(null)
+
+  useEffect(() => {
+    if (stage === 'opened') announcement.current?.focus({ preventScroll: true })
+  }, [stage])
 
   const playMusic = () => {
     void music.current?.play().catch(() => setPlaying(false))
   }
 
-  const handleEnvelope = () => {
-    if (!action.current) return
-    if (stage === 'closed') playMusic()
-    if (stage === 'opened' && music.current) {
-      music.current.pause()
-      music.current.currentTime = 0
+  const open = () => {
+    if (stage !== 'closed' || !action.current) return
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void foley.current?.play().catch(() => {})
     }
+    playMusic()
     action.current()
   }
 
-  return <main>
-    <header>
-      <span className="mark" aria-hidden="true">✧</span>
-      <span>A STATIONERY STUDY</span>
-    </header>
-    <section className="experience" aria-labelledby="title">
-      <div className="heading">
-        <h1 id="title">The Envelope</h1>
-        <p>Burgundy paper. Antique gold wax.</p>
+  const toggleMusic = () => {
+    if (!playing) {
+      playMusic()
+      return
+    }
+    music.current?.pause()
+    foley.current?.pause()
+  }
+
+  return <main className="stage" data-stage={stage}>
+    <Canvas orthographic shadows={{ type: PCFShadowMap }}
+      camera={{ position: [0, 0, 14], zoom: cameraZoom, near: .1, far: 80 }}
+      style={{ position: 'absolute', inset: 0 }}
+      dpr={[1, 1.75]} frameloop="demand" gl={{alpha: true, antialias: true}}
+      onCreated={({ gl }) => { gl.transmissionResolutionScale = .5 }}
+      fallback={<p className="fallback">A WebGL-enabled browser is required to open the envelope.</p>}>
+      <Envelope api={action} onStage={setStage} arrival={arrival} announcement={announcement} />
+    </Canvas>
+
+    <div className="arrival" ref={arrival} aria-hidden={stage === 'opening' || stage === 'opened'}>
+      <header className="arrival-heading">
+        <p className="eyebrow">Save the Dates</p>
+        <h1>Ambi <i>&amp;</i> Kev</h1>
+      </header>
+      <button className="envelope-button" aria-label="Open the wedding invitation"
+        disabled={stage !== 'closed'} onClick={open}>
+        <span>{stage === 'loading' ? 'Loading' : 'Tap to open'}</span>
+      </button>
+    </div>
+
+    <article className="announcement" ref={announcement} tabIndex={-1}
+      aria-labelledby="couple" aria-hidden={stage !== 'opened'}
+      inert={stage !== 'opened'}>
+      <div className="letter-copy">
+        <p className="eyebrow">Save the Dates</p>
+        <h1 id="couple">
+          <span>{invitation.names[0]}</span>
+          <i>&amp;</i>
+          <span>{invitation.names[1]}</span>
+        </h1>
+        <div className="letter-events">
+          {invitation.events.map(event => <section key={event.isoDate}>
+            <h2>{event.title}</h2>
+            <time dateTime={event.isoDate}>{event.date}</time>
+          </section>)}
+        </div>
+        <p className="location">{invitation.location}</p>
+        <p className="invitation-note">Formal invitation to follow.</p>
       </div>
-      <div className="stage" data-stage={stage}>
-        <Canvas orthographic camera={{ position: [0, 0, 14], zoom: 96, near: .1, far: 80 }}
-          dpr={[1, 1.75]} frameloop="demand" gl={{alpha: true, antialias: true}}
-          onCreated={({ gl }) => { gl.transmissionResolutionScale = .5 }}
-          fallback={<p className="fallback">A WebGL-enabled browser is required to view the envelope.</p>}>
-          <Envelope api={action} onStage={setStage} />
-        </Canvas>
-        <button className="surface" aria-label="Open the sealed envelope" tabIndex={-1}
-          disabled={stage !== 'closed'} onClick={handleEnvelope} />
-      </div>
-      <div className="controls">
-        <button className="action" disabled={stage === 'opening' || stage === 'loading'} onClick={handleEnvelope}>
-          {stage === 'opened' ? 'Reset envelope' : stage === 'opening' ? 'Opening…' : 'Open envelope'}
-        </button>
-        <p aria-live="polite">
-          {stage === 'opened' ? <>The invitation is revealed.
-            <span className="sr-only"> Save the date. {invitation.names} are getting married on {invitation.date} at {invitation.venue}, {invitation.location}. Formal invitation to follow.</span>
-          </> : stage === 'opening' ? 'Opening the invitation…'
-            : stage === 'loading' ? 'Loading the envelope…' : 'Select the seal to open'}
-        </p>
-        {(stage === 'opening' || stage === 'opened') &&
-          <button className="music-control" onClick={() => playing ? music.current?.pause() : playMusic()}>
-            {playing ? 'Pause music' : 'Play music'}
-          </button>}
-      </div>
-      <audio ref={music} preload="auto"
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)} onError={() => setPlaying(false)}>
-        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp-cued.webm'} type={'audio/webm; codecs="opus"'} />
-        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp-cued.mp3'} type="audio/mpeg" />
-      </audio>
-    </section>
+    </article>
+
+    {(stage === 'opening' || stage === 'opened') &&
+      <button className="music-control" onClick={toggleMusic}>
+        {playing ? 'Pause music' : 'Play music'}
+      </button>}
+
+    <audio ref={music} preload="auto"
+      onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      onEnded={() => setPlaying(false)} onError={() => setPlaying(false)}>
+      <source src={audioBase + 'invitation-harp-cued.webm'} type={'audio/webm; codecs="opus"'} />
+      <source src={audioBase + 'invitation-harp-cued.mp3'} type="audio/mpeg" />
+    </audio>
+    <audio ref={foley} preload="auto" src={audioBase + 'wax-and-paper.mp3'} />
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App />)

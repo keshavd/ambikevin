@@ -1,11 +1,11 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer, useTexture } from '@react-three/drei'
+import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { flapGeometry, flexFlap, sheet } from './paper'
-import { cardHeight, cardWidth, invitationInk } from './invitation'
-import { engravedLine, sprig, waxGeometry } from './seal'
+import { cameraZoom, cardHeight, cardWidth } from './invitation'
+import { engravedLine, monogram, waxGeometry } from './seal'
 
 export type Stage = 'loading' | 'closed' | 'opening' | 'opened'
 
@@ -28,14 +28,18 @@ const paperSources = {
   aoMap: textureBase + 'ao.webp',
 }
 
-export function Envelope({api, onStage}: {
+export function Envelope({api, onStage, arrival, announcement}: {
   api: React.RefObject<(() => void) | null>
   onStage: (stage: Stage) => void
+  arrival: React.RefObject<HTMLDivElement | null>
+  announcement: React.RefObject<HTMLElement | null>
 }) {
   const assembly = useRef<THREE.Group>(null!)
   const folding = useRef<THREE.Group>(null!)
   const seal = useRef<THREE.Group>(null!)
+  const cardRig = useRef<THREE.Group>(null!)
   const card = useRef<THREE.Group>(null!)
+  const presentation = useRef({ amount: 0 })
   const size = useThree(state => state.size)
   const invalidate = useThree(state => state.invalidate)
   const maps = useTexture(paperSources)
@@ -60,7 +64,7 @@ export function Envelope({api, onStage}: {
       crease: sheet(rectangle(2.624, .0095), foldDepth, 0),
       card: sheet(rectangle(cardWidth / 2, cardHeight / 2), cardDepth, cardBevel),
       wax: waxGeometry(),
-      sprig: sprig.map(points => engravedLine(points, .013)),
+      monogram: monogram.map(points => engravedLine(points, .012)),
       burgundy: paper('#6f1e35', .60),
       side: paper('#70192f', .60),
       lower: paper('#752039', .60),
@@ -78,22 +82,32 @@ export function Envelope({api, onStage}: {
       }),
     }
   }, [maps])
-  const ink = useMemo(invitationInk, [])
-  const scale = Math.min(size.width / 570, size.height / 560, 1.32)
+  const scale = Math.min(size.width / 575, size.height / 740, 1.13)
+  const letterScale = Math.min((size.width - 38) / (cameraZoom * cardWidth),
+    (size.height - 90) / (cameraZoom * cardHeight), 1.66)
+  const framing = useRef({ scale, letterScale })
+
+  const syncLetter = useRef(() => {
+    const { scale, letterScale } = framing.current
+    const currentScale = THREE.MathUtils.lerp(scale, letterScale, presentation.current.amount)
+    card.current.scale.setScalar(currentScale / scale)
+    const y = -(cardRig.current.position.y + card.current.position.y) * scale * cameraZoom
+    if (announcement.current) {
+      announcement.current.style.transform =
+        `translate(-50%, calc(-50% + ${y}px)) scale(${currentScale / letterScale})`
+    }
+  }).current
 
   useLayoutEffect(() => {
-    let mounted = true
-    document.fonts.load('200px "Pinyon Script"').then(() => {
-      if (mounted) {
-        ink.paint()
-        invalidate()
-      }
-    }).catch(() => {})
-    return () => {
-      mounted = false
-      ink.texture.dispose()
+    framing.current = { scale, letterScale }
+    if (announcement.current) {
+      announcement.current.style.width = `${letterScale * cameraZoom * cardWidth}px`
+      announcement.current.style.height = `${letterScale * cameraZoom * cardHeight}px`
     }
-  }, [ink, invalidate])
+    arrival.current?.style.setProperty('--envelope-unit', `${scale * cameraZoom}px`)
+    syncLetter()
+    invalidate()
+  }, [announcement, arrival, invalidate, letterScale, scale, syncLetter])
 
   useLayoutEffect(() => {
     const rest = (model.fold.attributes.position.array as Float32Array).slice()
@@ -103,10 +117,19 @@ export function Envelope({api, onStage}: {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const timeline = gsap.timeline({
       paused: true,
-      onUpdate: invalidate,
-      onComplete: () => onStage('opened'),
+      onUpdate: () => {
+        syncLetter()
+        invalidate()
+      },
+      onComplete: () => {
+        assembly.current.visible = false
+        invalidate()
+        onStage('opened')
+      },
     })
+    const envelopeMaterials = [model.burgundy, model.side, model.lower, model.flap, model.gold, model.stamp]
     timeline
+      .to(arrival.current, { opacity: 0, y: -12, duration: .62, ease: 'sine.out' }, 0)
       .to(bend, { tension: .16, duration: .16, ease: 'sine.inOut', onUpdate: refresh }, 0)
       .to(seal.current.position, { z: .411, duration: .16, ease: 'sine.inOut' }, 0)
       .to(seal.current.position, { x: .27, y: -.61, z: .53, duration: .35, ease: 'power2.out' }, .16)
@@ -116,18 +139,22 @@ export function Envelope({api, onStage}: {
       .to(folding.current.rotation, { x: -Math.PI + .07, duration: 1.1, ease: 'power2.inOut' }, .29)
       .to(bend, { tension: -.20, duration: .64, ease: 'sine.inOut', onUpdate: refresh }, .34)
       .to(bend, { tension: 0, duration: .51, ease: 'power2.out', onUpdate: refresh }, .98)
-      // Keep the card in the pocket's depth channel and lift only after the flap has cleared it.
-      .to(card.current.position, { y: 1.47, duration: 1.02, ease: 'power2.inOut' }, 1.49)
-      .to(assembly.current.position, { y: -.93, duration: 1.65, ease: 'power2.inOut' }, .78)
-      .to(assembly.current.rotation, { x: .066, y: 0, z: -.018, duration: 1.55, ease: 'power2.inOut' }, .78)
-      .timeScale(.85)
+      // Keep both groups aligned until the card has slid clear of the pocket.
+      .to([assembly.current.rotation, cardRig.current.rotation], {
+        x: 0, y: 0, z: 0, duration: .64, ease: 'sine.inOut',
+      }, .85)
+      .to(card.current.position, { y: 3.32, duration: 1.19, ease: 'power2.inOut' }, 1.52)
+      .to([assembly.current.position, cardRig.current.position], {
+        y: -3.12, duration: 1.02, ease: 'power2.inOut',
+      }, 1.69)
+      .set(envelopeMaterials, { transparent: true }, 2.26)
+      .to(envelopeMaterials, { opacity: 0, duration: .72, ease: 'sine.inOut' }, 2.26)
+      .to(assembly.current.position, { y: -5.5, duration: .58, ease: 'power1.in' }, 2.71)
+      .to(card.current.position, { y: 3.12, z: .28, duration: .79, ease: 'power2.out' }, 2.71)
+      .to(presentation.current, { amount: 1, duration: .79, ease: 'power2.out' }, 2.71)
+      .to(announcement.current, { opacity: 1, duration: .59, ease: 'sine.out' }, 2.91)
     api.current = () => {
-      if (timeline.isActive()) return
-      if (timeline.progress() === 1) {
-        timeline.pause(0)
-        onStage('closed')
-        return
-      }
+      if (timeline.isActive() || timeline.progress() > 0) return
       onStage('opening')
       if (reduced) timeline.progress(1)
       else timeline.play(0)
@@ -137,28 +164,28 @@ export function Envelope({api, onStage}: {
       api.current = null
       timeline.kill()
     }
-  }, [api, invalidate, model, onStage])
+  }, [api, announcement, arrival, invalidate, model, onStage, syncLetter])
 
   return <>
     <ambientLight intensity={.12} />
-    <directionalLight position={[-3, 5, 7]} intensity={2.25} />
+    <directionalLight position={[-1.35, 2.05, 9]} intensity={2.25} castShadow
+      shadow-mapSize={[512, 512]} shadow-camera-left={-5} shadow-camera-right={5}
+      shadow-camera-top={5} shadow-camera-bottom={-6} shadow-bias={-.0003}
+      shadow-radius={4} shadow-intensity={.62} />
     <directionalLight position={[5, 2, 1.6]} intensity={.72} color="#fff0dc" />
     <Environment resolution={128}>
       <Lightformer intensity={3.1} color="#fff1de" position={[-3,4,5]} scale={[6,4,1]} target={[0,0,0]} />
       <Lightformer intensity={1.6} color="#fff8f0" position={[5,4,2]} scale={[2,5,1]} target={[0,0,0]} />
       <Lightformer intensity={.7} color="#fff3e8" position={[0,-4,4]} scale={[5,2,1]} target={[0,0,0]} />
     </Environment>
+    <mesh receiveShadow position-z={-.63}>
+      <planeGeometry args={[50, 50]} />
+      <shadowMaterial color="#49312a" opacity={.18} />
+    </mesh>
     <group scale={scale}>
-      <ContactShadows position={[.10,-.12,-.79]} rotation={[Math.PI,0,0]}
-        scale={[8,7]} far={2.2} resolution={256} smooth={false} opacity={.32} blur={2.9} color="#49342b" />
-      <group ref={assembly} rotation={[.055,-.04,-.048]}>
-        <mesh geometry={model.backing} material={model.burgundy} position-z={-.095} />
+      <group ref={cardRig} rotation={[.055,-.04,-.048]}>
         <group ref={card} position={[0,-.10,.006]}>
-          <mesh geometry={model.card} material={model.ivory} />
-          <mesh position-z={cardDepth + cardBevel + .001}>
-            <planeGeometry args={[cardWidth, cardHeight]} />
-            <meshStandardMaterial map={ink.texture} roughness={.95} transparent depthWrite={false} />
-          </mesh>
+          <mesh castShadow geometry={model.card} material={model.ivory} />
           <group position-z={cardDepth + cardBevel + .002}>
             {[-1, 1].map(side => <group key={side}>
               <mesh position-y={side * foilHeight / 2} material={model.foil}>
@@ -168,23 +195,23 @@ export function Envelope({api, onStage}: {
                 <planeGeometry args={[.008, foilHeight + .008]} />
               </mesh>
             </group>)}
-            <mesh position-y={cardHeight * .066} material={model.foil}>
-              <planeGeometry args={[.37, .009]} />
-            </mesh>
           </group>
         </group>
+      </group>
+      <group ref={assembly} rotation={[.055,-.04,-.048]}>
+        <mesh castShadow geometry={model.backing} material={model.burgundy} position-z={-.095} />
         <mesh geometry={model.left} material={model.side} position-z={.151} />
         <mesh geometry={model.right} material={model.side} position-z={.155} />
         <mesh geometry={model.pocket} material={model.lower} position-z={.19} />
         <group ref={folding} position={[0,hingeY,hingeZ]}>
           <mesh geometry={model.crease} material={model.flap} />
-          <mesh geometry={model.fold} material={model.flap} position-z={foldDepth} />
+          <mesh castShadow geometry={model.fold} material={model.flap} position-z={foldDepth} />
         </group>
         <group ref={seal} position={[.01,-.28,.344]} rotation={[.025,-.042,.12]}>
-          <mesh geometry={model.wax} material={model.gold} />
+          <mesh castShadow geometry={model.wax} material={model.gold} />
           <mesh position-z={.027} material={model.stamp}><torusGeometry args={[.322,.009,10,100]} /></mesh>
           <mesh position-z={.024} material={model.stamp}><torusGeometry args={[.291,.005,8,100]} /></mesh>
-          {model.sprig.map((geometry, index) => <mesh key={index} geometry={geometry} material={model.stamp} />)}
+          {model.monogram.map((geometry, index) => <mesh key={index} geometry={geometry} material={model.stamp} />)}
         </group>
       </group>
     </group>
