@@ -124,12 +124,10 @@ function App() {
     {(stage === 'opening' || stage === 'opened') && (
       <footer className="page-footer">
         {stage === 'opened' && (
-          <div className="contact-info">
-            <span>Get in touch</span>
-            <a href="mailto:contact@ambikevin.ca">
-              contact@ambikevin.ca
-            </a>
-          </div>
+          <a className="contact-info" href="mailto:contact@ambikevin.ca">
+            <span className="contact-label">Get in touch</span>
+            <span className="contact-email">contact@ambikevin.ca</span>
+          </a>
         )}
         <button className="music-control" onClick={toggleMusic}>
           {playing ? 'Pause music' : 'Play music'}
