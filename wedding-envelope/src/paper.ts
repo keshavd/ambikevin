@@ -70,7 +70,7 @@ export function flapGeometry() {
   for (let side = 0; side < 2; side++) {
     for (let row = 0; row <= rows; row++) {
       const t = row / rows
-      const width = 2.59 * (1 - t) ** .94 + .034
+      const width = 2.59 * (1 - t) ** .73 + .034
       for (let col = 0; col <= cols; col++) {
         const across = col / cols * 2 - 1
         positions.push(across * width, -1.96 * t + .04 * t ** 8 * across ** 2, side * -.019)

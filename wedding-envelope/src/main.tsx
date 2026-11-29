@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Canvas } from '@react-three/fiber'
 import { Envelope, type Stage } from './Envelope'
+import { invitation } from './invitation'
+import '@fontsource/pinyon-script/latin-400.css'
 import './style.css'
 
 function App() {
@@ -19,7 +21,7 @@ function App() {
       </div>
       <div className="stage" data-stage={stage}>
         <Canvas orthographic camera={{ position: [0, 0, 14], zoom: 96, near: .1, far: 80 }}
-          dpr={[1, 1.75]} gl={{alpha: true, antialias: true}}
+          dpr={[1, 1.75]} frameloop="demand" gl={{alpha: true, antialias: true}}
           fallback={<p className="fallback">A WebGL-enabled browser is required to view the envelope.</p>}>
           <Envelope api={action} onStage={setStage} />
         </Canvas>
@@ -30,7 +32,11 @@ function App() {
         <button className="action" disabled={stage === 'opening'} onClick={() => action.current?.()}>
           {stage === 'opened' ? 'Reset envelope' : stage === 'opening' ? 'Opening…' : 'Open envelope'}
         </button>
-        <p aria-live="polite">{stage === 'opened' ? 'The invitation is revealed.' : stage === 'opening' ? 'The seal is lifting.' : 'Select the seal to open'}</p>
+        <p aria-live="polite">
+          {stage === 'opened' ? <>The invitation is revealed.
+            <span className="sr-only"> Save the date. {invitation.names} are getting married on {invitation.date} at {invitation.venue}, {invitation.location}. Formal invitation to follow.</span>
+          </> : stage === 'opening' ? 'Opening the invitation…' : 'Select the seal to open'}
+        </p>
       </div>
     </section>
   </main>

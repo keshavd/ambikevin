@@ -72,6 +72,16 @@ h1 { margin: 0; font-size: clamp(3.15rem, 7.4vw, 6.5rem); line-height: .96; font
 .action:focus-visible { outline: 2px solid #966431; outline-offset: 4px; }
 .controls p { margin: 12px 0 0; min-height: 1.3em; color: #72554b; font-size: .95rem; font-style: italic; }
 .fallback { color: #582231; padding: 70px 20px; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media (max-width: 550px) {
   header { min-height: 54px; }
   .experience { padding-top: 35px; }
