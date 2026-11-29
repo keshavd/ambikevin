@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import gsap from 'gsap'
 import { embroider, laceUV } from './lace'
 import { flapGeometry, flexFlap, sheet } from './paper'
-import { cameraZoom, cardHeight, cardWidth } from './invitation'
+import { cameraZoom, cardHeight, cardWidth, stowedCardHeight } from './invitation'
 import { engravedLine, monogram, waxGeometry } from './seal'
 
 export type Stage = 'loading' | 'closed' | 'opening' | 'opened'
@@ -99,7 +99,8 @@ export function Envelope({api, onStage, arrival, announcement}: {
 
   const syncLetter = useRef(() => {
     const { scale, letterScale } = framing.current
-    const currentScale = THREE.MathUtils.lerp(scale, letterScale, presentation.current.amount)
+    const stowedScale = scale * stowedCardHeight / cardHeight
+    const currentScale = THREE.MathUtils.lerp(stowedScale, letterScale, presentation.current.amount)
     card.current.scale.setScalar(currentScale / scale)
     const y = -(cardRig.current.position.y + card.current.position.y) * scale * cameraZoom
     if (announcement.current) {

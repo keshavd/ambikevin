@@ -8,6 +8,7 @@ import '@fontsource/pinyon-script/latin-400.css'
 import './style.css'
 
 const audioBase = import.meta.env.BASE_URL + 'audio/'
+const photoBase = import.meta.env.BASE_URL + 'photos/'
 
 function App() {
   const [stage, setStage] = useState<Stage>('loading')
@@ -75,6 +76,16 @@ function App() {
           <i>&amp;</i>
           <span>{invitation.names[1]}</span>
         </h1>
+        <div className="letter-photos">
+          <div className="photo-portrait">
+            <img src={photoBase + 'ambi-kev-portrait.webp'} width={900} height={1200} decoding="async"
+              alt="Ambi and Kev in blue and ivory outfits, sharing a kiss." />
+          </div>
+          <div className="photo-toronto">
+            <img src={photoBase + 'ambi-kev-toronto.webp'} width={1200} height={800} decoding="async"
+              alt="Ambi and Kev together on the water with the Toronto skyline behind them." />
+          </div>
+        </div>
         <div className="letter-events">
           {invitation.events.map(event => <section key={event.isoDate}>
             <h2>{event.title}</h2>
