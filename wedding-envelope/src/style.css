@@ -173,3 +173,21 @@ p, h1, h2 { margin: 0; }
   .arrival-heading h1 { font-size: clamp(2.6rem, 8vh, 4.6rem); }
   .letter-copy h1 { font-size: clamp(1.9rem, 11.7cqw, 3.2rem); }
 }
+.page-footer .contact-info {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+}
+
+.contact-label {
+  font-size: .75rem;
+  font-style: normal;
+  opacity: .85;
+}
+
+.contact-email {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
