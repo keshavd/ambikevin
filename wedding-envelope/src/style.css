@@ -79,7 +79,7 @@ p, h1, h2 { margin: 0; }
   left: 50%;
   translate: 0;
   width: min(88vw, 443px);
-  height: min(88svh, 580px);
+  height: min(88svh, 628px);
   container-type: size;
   opacity: 0;
   pointer-events: none;
@@ -88,7 +88,7 @@ p, h1, h2 { margin: 0; }
 .stage[data-stage="opened"] .announcement { pointer-events: auto; }
 .letter-copy {
   height: 100%;
-  padding: 4.2cqh 8cqw;
+  padding: 6cqh 9.5cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,7 +100,7 @@ p, h1, h2 { margin: 0; }
 .letter-copy h1 {
   display: grid;
   justify-items: center;
-  margin: 2.2cqh 0 2.3cqh;
+  margin: 2.2cqh 0 2.6cqh;
   color: #572536;
   font: 400 clamp(2.1rem, 13.6cqw, 4.05rem)/.82 'Pinyon Script', Georgia, serif;
 }
@@ -113,7 +113,7 @@ p, h1, h2 { margin: 0; }
   object-fit: cover;
   object-position: center 44%;
   flex: none;
-  margin-top: 2.4cqh;
+  margin-bottom: 2.7cqh;
   background: #ddcab3;
   outline: 1px solid #d2bb97;
 }

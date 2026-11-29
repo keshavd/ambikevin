@@ -71,13 +71,13 @@ function App() {
       inert={stage !== 'opened'}>
       <div className="letter-copy">
         <p className="eyebrow">Save the Dates</p>
-        <img className="letter-hero" src={photoBase + 'ambi-kev-toronto.webp'} width={1200} height={800} decoding="async"
-          alt="Ambi and Kev together on the water with the Toronto skyline behind them." />
         <h1 id="couple">
           <span>{invitation.names[0]}</span>
           <i>&amp;</i>
           <span>{invitation.names[1]}</span>
         </h1>
+        <img className="letter-hero" src={photoBase + 'ambi-kev-toronto.webp'} width={1200} height={800} decoding="async"
+          alt="Ambi and Kev together on the water with the Toronto skyline behind them." />
         <div className="letter-events">
           {invitation.events.map(event => <section key={event.isoDate}>
             <h2>{event.title}</h2>

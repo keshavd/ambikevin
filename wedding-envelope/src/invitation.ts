@@ -1,5 +1,5 @@
 export const cardWidth = 2.78
-export const cardHeight = 3.64
+export const cardHeight = 3.94
 export const stowedCardHeight = 3.06
 export const cameraZoom = 96
 
