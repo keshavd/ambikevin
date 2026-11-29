@@ -121,13 +121,21 @@ function App() {
       </div>
     </article>
 
-    {(stage === 'opening' || stage === 'opened') &&
+    {(stage === 'opening' || stage === 'opened') && (
       <footer className="page-footer">
-        {stage === 'opened' && <a href="mailto:contact@ambikevin.ca">contact@ambikevin.ca</a>}
+        {stage === 'opened' && (
+          <div className="contact-info">
+            <span>Get in touch</span>
+            <a href="mailto:contact@ambikevin.ca">
+              contact@ambikevin.ca
+            </a>
+          </div>
+        )}
         <button className="music-control" onClick={toggleMusic}>
           {playing ? 'Pause music' : 'Play music'}
         </button>
-      </footer>}
+      </footer>
+    )}
 
     <audio ref={music} src={primaryAudio} preload="auto"
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
