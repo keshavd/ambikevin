@@ -8,7 +8,24 @@ import './style.css'
 
 function App() {
   const [stage, setStage] = useState<Stage>('loading')
+  const [playing, setPlaying] = useState(false)
   const action = useRef<(() => void) | null>(null)
+  const music = useRef<HTMLAudioElement>(null)
+
+  const playMusic = () => {
+    void music.current?.play().catch(() => setPlaying(false))
+  }
+
+  const handleEnvelope = () => {
+    if (!action.current) return
+    if (stage === 'closed') playMusic()
+    if (stage === 'opened' && music.current) {
+      music.current.pause()
+      music.current.currentTime = 0
+    }
+    action.current()
+  }
+
   return <main>
     <header>
       <span className="mark" aria-hidden="true">✧</span>
@@ -27,10 +44,10 @@ function App() {
           <Envelope api={action} onStage={setStage} />
         </Canvas>
         <button className="surface" aria-label="Open the sealed envelope" tabIndex={-1}
-          disabled={stage !== 'closed'} onClick={() => action.current?.()} />
+          disabled={stage !== 'closed'} onClick={handleEnvelope} />
       </div>
       <div className="controls">
-        <button className="action" disabled={stage === 'opening' || stage === 'loading'} onClick={() => action.current?.()}>
+        <button className="action" disabled={stage === 'opening' || stage === 'loading'} onClick={handleEnvelope}>
           {stage === 'opened' ? 'Reset envelope' : stage === 'opening' ? 'Opening…' : 'Open envelope'}
         </button>
         <p aria-live="polite">
@@ -39,7 +56,17 @@ function App() {
           </> : stage === 'opening' ? 'Opening the invitation…'
             : stage === 'loading' ? 'Loading the envelope…' : 'Select the seal to open'}
         </p>
+        {(stage === 'opening' || stage === 'opened') &&
+          <button className="music-control" onClick={() => playing ? music.current?.pause() : playMusic()}>
+            {playing ? 'Pause music' : 'Play music'}
+          </button>}
       </div>
+      <audio ref={music} preload="none"
+        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)} onError={() => setPlaying(false)}>
+        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp.webm'} type={'audio/webm; codecs="opus"'} />
+        <source src={import.meta.env.BASE_URL + 'audio/invitation-harp.mp3'} type="audio/mpeg" />
+      </audio>
     </section>
   </main>
 }

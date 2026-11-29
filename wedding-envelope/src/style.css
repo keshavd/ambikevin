@@ -71,6 +71,18 @@ h1 { margin: 0; font-size: clamp(3.15rem, 7.4vw, 6.5rem); line-height: .96; font
 .action:disabled { cursor: progress; }
 .action:focus-visible { outline: 2px solid #966431; outline-offset: 4px; }
 .controls p { margin: 12px 0 0; min-height: 1.3em; color: #72554b; font-size: .95rem; font-style: italic; }
+.music-control {
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  color: #582231;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.music-control:focus-visible { outline: 2px solid #966431; outline-offset: 2px; }
 .fallback { color: #582231; padding: 70px 20px; }
 .sr-only {
   position: absolute;
