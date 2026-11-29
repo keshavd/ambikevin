@@ -1,13 +1,13 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { ContactShadows, Environment, Lightformer, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import gsap from 'gsap'
-import { flapGeometry, flexFlap, paperTextures, sheet } from './paper'
+import { flapGeometry, flexFlap, sheet } from './paper'
 import { cardHeight, cardWidth, invitationInk } from './invitation'
 import { engravedLine, sprig, waxGeometry } from './seal'
 
-export type Stage = 'closed' | 'opening' | 'opened'
+export type Stage = 'loading' | 'closed' | 'opening' | 'opened'
 
 const rectangle = (w: number, h: number): [number, number][] => [
   [-w, -h], [w, -h], [w, h], [-w, h],
@@ -18,6 +18,15 @@ const hingeZ = -.07
 const foldDepth = .427
 const cardDepth = .039
 const cardBevel = .023
+const foilWidth = cardWidth * .955
+const foilHeight = cardHeight * .943
+const textureBase = import.meta.env.BASE_URL + 'textures/paper-'
+const paperSources = {
+  map: textureBase + 'albedo.webp',
+  normalMap: textureBase + 'normal.webp',
+  roughnessMap: textureBase + 'roughness.webp',
+  aoMap: textureBase + 'ao.webp',
+}
 
 export function Envelope({api, onStage}: {
   api: React.RefObject<(() => void) | null>
@@ -29,11 +38,18 @@ export function Envelope({api, onStage}: {
   const card = useRef<THREE.Group>(null!)
   const size = useThree(state => state.size)
   const invalidate = useThree(state => state.invalidate)
+  const maps = useTexture(paperSources)
   const model = useMemo(() => {
-    const texture = paperTextures()
-    const paper = (color: string, bumpScale = .045) => new THREE.MeshStandardMaterial({
-      color, map: texture.color, bumpMap: texture.bump, roughnessMap: texture.bump,
-      bumpScale, roughness: .99, metalness: 0,
+    for (const [name, texture] of Object.entries(maps)) {
+      texture.colorSpace = name === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+      texture.anisotropy = 8
+      texture.channel = name === 'aoMap' ? 1 : 0
+      texture.needsUpdate = true
+    }
+    const paper = (color: string, normalScale: number) => new THREE.MeshStandardMaterial({
+      color, ...maps, normalScale: new THREE.Vector2(normalScale, normalScale),
+      roughness: 1, aoMapIntensity: .48, metalness: 0,
     })
     return {
       backing: sheet(rectangle(2.62, 1.66), .037, .024),
@@ -41,18 +57,27 @@ export function Envelope({api, onStage}: {
       right: sheet([[2.61,-1.64], [.13,-.48], [2.61,1.64]], .019, .015),
       pocket: sheet([[-2.60,-1.65],[2.60,-1.65],[2.60,.69],[1.08,.23],[.24,-.02],[-.13,-.04],[-1.05,.21],[-2.60,.69]], .031, .015),
       fold: flapGeometry(),
+      crease: sheet(rectangle(2.624, .0095), foldDepth, 0),
       card: sheet(rectangle(cardWidth / 2, cardHeight / 2), cardDepth, cardBevel),
       wax: waxGeometry(),
       sprig: sprig.map(points => engravedLine(points, .013)),
-      burgundy: paper('#6f1e35'),
-      side: paper('#70192f'),
-      lower: paper('#752039'),
-      flap: paper('#79233b'),
-      ivory: paper('#f7e9d2', .025),
-      gold: new THREE.MeshStandardMaterial({color: '#b27b35', metalness: .67, roughness: .34}),
-      stamp: new THREE.MeshStandardMaterial({color: '#bd8841', metalness: .58, roughness: .43}),
+      burgundy: paper('#6f1e35', .60),
+      side: paper('#70192f', .60),
+      lower: paper('#752039', .60),
+      flap: paper('#79233b', .60),
+      ivory: paper('#f7e9d2', .46),
+      gold: new THREE.MeshPhysicalMaterial({
+        color: '#a66d29', metalness: .32, roughness: .30, clearcoat: .58,
+        clearcoatRoughness: .22, transmission: .05, thickness: .11, ior: 1.46,
+      }),
+      stamp: new THREE.MeshPhysicalMaterial({
+        color: '#bd8841', metalness: .30, roughness: .45, clearcoat: .20, clearcoatRoughness: .31,
+      }),
+      foil: new THREE.MeshPhysicalMaterial({
+        color: '#cfa96e', metalness: .83, roughness: .33, clearcoat: .25, clearcoatRoughness: .24,
+      }),
     }
-  }, [])
+  }, [maps])
   const ink = useMemo(invitationInk, [])
   const scale = Math.min(size.width / 570, size.height / 560, 1.32)
 
@@ -106,6 +131,7 @@ export function Envelope({api, onStage}: {
       if (reduced) timeline.progress(1)
       else timeline.play(0)
     }
+    onStage('closed')
     return () => {
       api.current = null
       timeline.kill()
@@ -113,11 +139,12 @@ export function Envelope({api, onStage}: {
   }, [api, invalidate, model, onStage])
 
   return <>
-    <ambientLight intensity={.29} />
-    <directionalLight position={[-3, 5, 7]} intensity={2.55} />
+    <ambientLight intensity={.12} />
+    <directionalLight position={[-3, 5, 7]} intensity={2.25} />
+    <directionalLight position={[5, 2, 1.6]} intensity={.72} color="#fff0dc" />
     <Environment resolution={128}>
       <Lightformer intensity={3.1} color="#fff1de" position={[-3,4,5]} scale={[6,4,1]} target={[0,0,0]} />
-      <Lightformer intensity={1.15} color="#fff8f0" position={[4,1,3]} scale={[3,6,1]} target={[0,0,0]} />
+      <Lightformer intensity={1.6} color="#fff8f0" position={[5,4,2]} scale={[2,5,1]} target={[0,0,0]} />
       <Lightformer intensity={.7} color="#fff3e8" position={[0,-4,4]} scale={[5,2,1]} target={[0,0,0]} />
     </Environment>
     <group scale={scale}>
@@ -131,14 +158,25 @@ export function Envelope({api, onStage}: {
             <planeGeometry args={[cardWidth, cardHeight]} />
             <meshStandardMaterial map={ink.texture} roughness={.95} transparent depthWrite={false} />
           </mesh>
+          <group position-z={cardDepth + cardBevel + .002}>
+            {[-1, 1].map(side => <group key={side}>
+              <mesh position-y={side * foilHeight / 2} material={model.foil}>
+                <planeGeometry args={[foilWidth, .008]} />
+              </mesh>
+              <mesh position-x={side * foilWidth / 2} material={model.foil}>
+                <planeGeometry args={[.008, foilHeight + .008]} />
+              </mesh>
+            </group>)}
+            <mesh position-y={cardHeight * .066} material={model.foil}>
+              <planeGeometry args={[.37, .009]} />
+            </mesh>
+          </group>
         </group>
         <mesh geometry={model.left} material={model.side} position-z={.151} />
         <mesh geometry={model.right} material={model.side} position-z={.155} />
         <mesh geometry={model.pocket} material={model.lower} position-z={.19} />
         <group ref={folding} position={[0,hingeY,hingeZ]}>
-          <mesh position={[0,0,foldDepth / 2]} material={model.flap}>
-            <boxGeometry args={[5.248,.019,foldDepth]} />
-          </mesh>
+          <mesh geometry={model.crease} material={model.flap} />
           <mesh geometry={model.fold} material={model.flap} position-z={foldDepth} />
         </group>
         <group ref={seal} position={[.01,-.28,.344]} rotation={[.025,-.042,.12]}>

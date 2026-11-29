@@ -7,7 +7,7 @@ import '@fontsource/pinyon-script/latin-400.css'
 import './style.css'
 
 function App() {
-  const [stage, setStage] = useState<Stage>('closed')
+  const [stage, setStage] = useState<Stage>('loading')
   const action = useRef<(() => void) | null>(null)
   return <main>
     <header>
@@ -22,6 +22,7 @@ function App() {
       <div className="stage" data-stage={stage}>
         <Canvas orthographic camera={{ position: [0, 0, 14], zoom: 96, near: .1, far: 80 }}
           dpr={[1, 1.75]} frameloop="demand" gl={{alpha: true, antialias: true}}
+          onCreated={({ gl }) => { gl.transmissionResolutionScale = .5 }}
           fallback={<p className="fallback">A WebGL-enabled browser is required to view the envelope.</p>}>
           <Envelope api={action} onStage={setStage} />
         </Canvas>
@@ -29,13 +30,14 @@ function App() {
           disabled={stage !== 'closed'} onClick={() => action.current?.()} />
       </div>
       <div className="controls">
-        <button className="action" disabled={stage === 'opening'} onClick={() => action.current?.()}>
+        <button className="action" disabled={stage === 'opening' || stage === 'loading'} onClick={() => action.current?.()}>
           {stage === 'opened' ? 'Reset envelope' : stage === 'opening' ? 'Opening…' : 'Open envelope'}
         </button>
         <p aria-live="polite">
           {stage === 'opened' ? <>The invitation is revealed.
             <span className="sr-only"> Save the date. {invitation.names} are getting married on {invitation.date} at {invitation.venue}, {invitation.location}. Formal invitation to follow.</span>
-          </> : stage === 'opening' ? 'Opening the invitation…' : 'Select the seal to open'}
+          </> : stage === 'opening' ? 'Opening the invitation…'
+            : stage === 'loading' ? 'Loading the envelope…' : 'Select the seal to open'}
         </p>
       </div>
     </section>

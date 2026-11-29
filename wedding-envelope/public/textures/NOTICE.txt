@@ -1,0 +1,6 @@
+Paper001 by ambientCG, released under CC0 1.0.
+https://ambientcg.com/a/Paper001
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Albedo converted to grayscale. Roughness remapped for cardstock.
+Ambient occlusion derived from local recesses in the source height map.

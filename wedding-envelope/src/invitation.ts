@@ -25,10 +25,6 @@ export function invitationInk() {
     context.clearRect(0, 0, width, height)
     context.textAlign = 'center'
     context.textBaseline = 'middle'
-    context.strokeStyle = '#ad8b55'
-    context.lineWidth = 2
-    context.strokeRect(36, 36, width - 72, height - 72)
-
     function line(text: string, y: number, font: string, maxWidth = 1380) {
       context.font = font
       context.fillText(text, width / 2, height * y, maxWidth)
@@ -58,12 +54,6 @@ export function invitationInk() {
     line(invitation.names, .255, '200px "Pinyon Script", Georgia, serif')
     context.fillStyle = '#692c3c'
     label('Are getting married', .378, 47, 8, 1100)
-
-    context.beginPath()
-    context.moveTo(width / 2 - 75, height * .434)
-    context.lineTo(width / 2 + 75, height * .434)
-    context.lineWidth = 3
-    context.stroke()
 
     context.fillStyle = '#511d30'
     line(invitation.date, .513, 'bold 86px Georgia, serif')
