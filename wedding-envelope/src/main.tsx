@@ -87,7 +87,7 @@ function App() {
     <div className="arrival" ref={arrival} aria-hidden={stage === 'opening' || stage === 'opened'}>
       <header className="arrival-heading">
         <p className="eyebrow">Save the Dates</p>
-        <h1>Ambi <i>&amp;</i> Kev</h1>
+        <h1>Ambi <i>&amp;</i> Kevin</h1>
       </header>
       <button className="envelope-button" aria-label="Open the wedding invitation"
         disabled={stage !== 'closed'} onClick={open}>
@@ -106,7 +106,7 @@ function App() {
           <span>{invitation.names[1]}</span>
         </h1>
         <img className="letter-hero" src={photoBase + 'ambi-kev-toronto.webp'} width={1200} height={800} decoding="async"
-          alt="Ambi and Kev together on the water with the Toronto skyline behind them." />
+          alt="Ambi and Kevin together on the water with the Toronto skyline behind them." />
         <div className="letter-events">
           {invitation.events.map(event => <section key={event.isoDate}>
             <h2>{event.title}</h2>
