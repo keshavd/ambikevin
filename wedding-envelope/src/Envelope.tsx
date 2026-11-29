@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import gsap from 'gsap'
-import { laceTexture, laceUV } from './lace'
+import { embroider, laceUV } from './lace'
 import { flapGeometry, flexFlap, sheet } from './paper'
 import { cameraZoom, cardHeight, cardWidth } from './invitation'
 import { engravedLine, monogram, waxGeometry } from './seal'
@@ -21,12 +21,14 @@ const cardDepth = .039
 const cardBevel = .023
 const foilWidth = cardWidth * .955
 const foilHeight = cardHeight * .943
-const textureBase = import.meta.env.BASE_URL + 'textures/paper-'
-const paperSources = {
-  map: textureBase + 'albedo.webp',
-  normalMap: textureBase + 'normal.webp',
-  roughnessMap: textureBase + 'roughness.webp',
-  aoMap: textureBase + 'ao.webp',
+const textureBase = import.meta.env.BASE_URL + 'textures/'
+const textureSources = {
+  map: textureBase + 'paper-albedo.webp',
+  normalMap: textureBase + 'paper-normal.webp',
+  roughnessMap: textureBase + 'paper-roughness.webp',
+  aoMap: textureBase + 'paper-ao.webp',
+  laceFlap: textureBase + 'lace-flap.webp',
+  laceWings: textureBase + 'lace-wings.webp',
 }
 
 export function Envelope({api, onStage, arrival, announcement}: {
@@ -43,8 +45,9 @@ export function Envelope({api, onStage, arrival, announcement}: {
   const presentation = useRef({ amount: 0 })
   const size = useThree(state => state.size)
   const invalidate = useThree(state => state.invalidate)
-  const maps = useTexture(paperSources)
+  const textures = useTexture(textureSources)
   const model = useMemo(() => {
+    const { laceFlap, laceWings, ...maps } = textures
     for (const [name, texture] of Object.entries(maps)) {
       texture.colorSpace = name === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping
@@ -56,12 +59,9 @@ export function Envelope({api, onStage, arrival, announcement}: {
       color, ...maps, normalScale: new THREE.Vector2(normalScale, normalScale),
       roughness: 1, aoMapIntensity: .48, metalness: 0,
     })
-    const lace = (flapped: boolean) => {
-      const texture = laceTexture(flapped, hingeY)
-      return new THREE.MeshStandardMaterial({
-        map: texture, bumpMap: texture, bumpScale: .027, roughness: .94,
-        alphaTest: .27, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-      })
+    for (const atlas of [laceFlap, laceWings]) {
+      atlas.anisotropy = 8
+      atlas.needsUpdate = true
     }
     return {
       backing: sheet(rectangle(2.62, 1.66), .037, .024),
@@ -75,11 +75,10 @@ export function Envelope({api, onStage, arrival, announcement}: {
       wax: waxGeometry(),
       monogram: monogram.map(points => engravedLine(points, .012)),
       envelope: paper('#deceb3', .58),
-      side: paper('#c7b495', .58),
+      side: embroider(paper('#d3c4a9', .52), laceWings),
       lower: paper('#ebdfca', .58),
-      flap: paper('#f0e5d3', .58),
-      laceWings: lace(false),
-      laceFlap: lace(true),
+      flap: embroider(paper('#ebdeca', .52), laceFlap),
+      creasePaper: paper('#ebdeca', .52),
       ivory: paper('#f7e9d2', .46),
       gold: new THREE.MeshPhysicalMaterial({
         color: '#a66d29', metalness: .32, roughness: .30, clearcoat: .58,
@@ -92,7 +91,7 @@ export function Envelope({api, onStage, arrival, announcement}: {
         color: '#cfa96e', metalness: .83, roughness: .33, clearcoat: .25, clearcoatRoughness: .24,
       }),
     }
-  }, [maps])
+  }, [textures])
   const scale = Math.min(size.width / 575, size.height / 740, 1.13)
   const letterScale = Math.min((size.width - 38) / (cameraZoom * cardWidth),
     (size.height - 90) / (cameraZoom * cardHeight), 1.66)
@@ -138,7 +137,7 @@ export function Envelope({api, onStage, arrival, announcement}: {
         onStage('opened')
       },
     })
-    const envelopeMaterials = [model.envelope, model.side, model.lower, model.flap, model.gold, model.stamp, model.laceWings, model.laceFlap]
+    const envelopeMaterials = [model.envelope, model.side, model.lower, model.flap, model.creasePaper, model.gold, model.stamp]
     timeline
       .to(arrival.current, { opacity: 0, y: -12, duration: .62, ease: 'sine.out' }, 0)
       .to(bend, { tension: .16, duration: .16, ease: 'sine.inOut', onUpdate: refresh }, 0)
@@ -213,13 +212,10 @@ export function Envelope({api, onStage, arrival, announcement}: {
         <mesh castShadow geometry={model.backing} material={model.envelope} position-z={-.095} />
         <mesh geometry={model.left} material={model.side} position-z={.151} />
         <mesh geometry={model.right} material={model.side} position-z={.155} />
-        <mesh geometry={model.left} material={model.laceWings} position-z={.153} />
-        <mesh geometry={model.right} material={model.laceWings} position-z={.157} />
         <mesh geometry={model.pocket} material={model.lower} position-z={.19} />
         <group ref={folding} position={[0,hingeY,hingeZ]}>
-          <mesh geometry={model.crease} material={model.flap} />
+          <mesh geometry={model.crease} material={model.creasePaper} />
           <mesh castShadow geometry={model.fold} material={model.flap} position-z={foldDepth} />
-          <mesh geometry={model.fold} material={model.laceFlap} position-z={foldDepth + .002} />
         </group>
         <group ref={seal} position={[.01,-.28,.344]} rotation={[.025,-.042,.12]}>
           <mesh castShadow geometry={model.wax} material={model.gold} />
