@@ -21,10 +21,18 @@ p, h1, h2 { margin: 0; }
 }
 .stage canvas { display: block; }
 .arrival {
-  --envelope-unit: min(16.7vw, 13vh, 109px);
+  --envelope-unit: min(16.7vw, max(60.3px, 12.973svh), 108.48px);
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.envelope-preview {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: calc(var(--envelope-unit) * 6.29);
+  height: auto;
 }
 .arrival-heading {
   position: absolute;

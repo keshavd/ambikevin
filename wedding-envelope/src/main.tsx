@@ -10,6 +10,7 @@ import './style.css'
 const audioBase = import.meta.env.BASE_URL + 'audio/'
 const photoBase = import.meta.env.BASE_URL + 'photos/'
 const calendarBase = import.meta.env.BASE_URL + 'calendar/'
+const envelopePreview = import.meta.env.BASE_URL + 'textures/envelope-preview.webp'
 const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const webmAudio = audioBase + 'invitation-harp-cued.webm'
@@ -89,6 +90,8 @@ function App() {
         <p className="eyebrow">Save the Dates</p>
         <h1>Ambi <i>&amp;</i> Kevin</h1>
       </header>
+      {stage === 'loading' && <img className="envelope-preview" src={envelopePreview}
+        width={820} height={588} alt="" fetchPriority="high" />}
       <button className="envelope-button" aria-label="Open the wedding invitation"
         disabled={stage !== 'closed'} onClick={open}>
         <span>{stage === 'loading' ? 'Loading' : 'Tap to open'}</span>
@@ -98,7 +101,7 @@ function App() {
     <article className="announcement" ref={announcement} tabIndex={-1}
       aria-labelledby="couple" aria-hidden={stage !== 'opened'}
       inert={stage !== 'opened'}>
-      <div className="letter-copy">
+      {(stage === 'opening' || stage === 'opened') && <div className="letter-copy">
         <p className="eyebrow">Save the Dates</p>
         <h1 id="couple" aria-label={invitation.names.join(' & ')}>
           <span>{invitation.names[0]}</span>
@@ -118,7 +121,7 @@ function App() {
         </div>
         <p className="location">{invitation.location}</p>
         <p className="invitation-note">Formal invitation to follow.</p>
-      </div>
+      </div>}
     </article>
 
     {(stage === 'opening' || stage === 'opened') && (
@@ -135,11 +138,11 @@ function App() {
       </footer>
     )}
 
-    <audio ref={music} src={primaryAudio} preload="auto"
+    <audio ref={music} src={primaryAudio} preload={stage === 'loading' ? 'none' : 'auto'}
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onEnded={() => { musicRequested.current = false; setPlaying(false) }}
       onError={event => recoverMusic(event.currentTarget)} />
-    {!appleMobile && <audio ref={foley} preload="auto" src={audioBase + 'wax-and-paper.mp3'} />}
+    {!appleMobile && <audio ref={foley} preload={stage === 'loading' ? 'none' : 'auto'} src={audioBase + 'wax-and-paper.mp3'} />}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App />)
