@@ -199,3 +199,83 @@ p, h1, h2 { margin: 0; }
   text-decoration: underline;
   text-underline-offset: .18em;
 }
+
+.letter-copy:has(.details-link) {
+  padding-block: 3.5cqh;
+}
+.letter-copy:has(.details-link) h1 {
+  font-size: min(13cqw, 9.2cqh);
+  margin-block: 1.6cqh 2cqh;
+}
+.letter-copy:has(.details-link) .letter-hero {
+  max-height: 25cqh;
+  margin-bottom: 2cqh;
+}
+.letter-copy:has(.details-link) .letter-events { gap: 2cqh; }
+.details-link {
+  border: none;
+  background: transparent;
+  color: #653e37;
+  font: italic 1rem/1.3 Georgia, serif;
+  text-decoration: underline #a3834e;
+  text-underline-offset: .3em;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.letter-copy .details-link { font-size: clamp(.82rem, 3.9cqw, 1.08rem); }
+#stationery {
+  display: flow-root;
+  background: url('/textures/marble-ivory.webp') center / cover;
+  text-align: center;
+}
+#details {
+  margin: 16px auto 48px;
+  width: min(94%, 550px);
+  padding: 38px clamp(24px, 6vw, 48px) 20px;
+  background: linear-gradient(#fff8eae8, #faf3e6ed), url('/textures/paper-albedo.webp') center / 500px;
+  outline: 3px double #c6a05d;
+  outline-offset: -10px;
+  box-shadow: 0 10px 30px #51332030;
+}
+#details fieldset:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+#details fieldset { min-width: 0; border: none; margin: 0 0 28px; padding: 0; }
+#details legend, #details [role=status] {
+  margin: auto;
+  padding-bottom: 16px;
+  font: 2.35rem/1.15 'Alex Brush', Georgia, serif;
+}
+#details small { font: italic 1rem Georgia, serif; }
+#details fieldset label { text-align: left; color: #704637; font-size: .94rem; }
+#details .wide { grid-column: 1 / -1; }
+#details input:not([type=checkbox]), #details select {
+  display: block;
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-bottom: 1px solid #ae8b59;
+  border-radius: 0;
+  background: transparent;
+  color: #40222a;
+  font: 1.06rem Georgia, serif;
+}
+#details :focus-visible, .details-link:focus-visible { outline: 2px solid #966431; outline-offset: 2px; }
+.partner { display: block; padding: 10px 0 22px; cursor: pointer; }
+.partner input { accent-color: #512b38; width: 18px; height: 18px; vertical-align: middle; }
+.send {
+  display: block;
+  margin: 12px auto;
+  background: #512b38;
+  color: #fff8eb;
+  padding: 14px 36px;
+  font: italic 1.15rem Georgia, serif;
+  border: 3px double #d2bb97;
+  cursor: pointer;
+}
+.send:disabled { opacity: .7; cursor: wait; }
+@media (max-width: 420px) {
+  #details fieldset:not([hidden]) { grid-template-columns: 1fr; }
+}

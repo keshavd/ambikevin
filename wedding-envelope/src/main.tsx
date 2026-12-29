@@ -1,3 +1,4 @@
+import { GuestDetails } from "./GuestDetails"
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Canvas } from '@react-three/fiber'
@@ -76,7 +77,7 @@ function App() {
     foley.current?.pause()
   }
 
-  return <main className="stage" data-stage={stage}>
+  return <><main className="stage" data-stage={stage}>
     <Canvas orthographic shadows={{ type: PCFShadowMap }}
       camera={{ position: [0, 0, 14], zoom: cameraZoom, near: .1, far: 80 }}
       style={{ position: 'absolute', inset: 0 }}
@@ -121,6 +122,7 @@ function App() {
         </div>
         <p className="location">{invitation.location}</p>
         <p className="invitation-note">Formal invitation to follow.</p>
+        <GuestDetails />
       </div>}
     </article>
 
@@ -143,6 +145,6 @@ function App() {
       onEnded={() => { musicRequested.current = false; setPlaying(false) }}
       onError={event => recoverMusic(event.currentTarget)} />
     {!appleMobile && <audio ref={foley} preload={stage === 'loading' ? 'none' : 'auto'} src={audioBase + 'wax-and-paper.mp3'} />}
-  </main>
+  </main><div id="stationery" /></>
 }
 createRoot(document.getElementById('root')!).render(<App />)
