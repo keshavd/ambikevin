@@ -243,7 +243,7 @@ p, h1, h2 { margin: 0; }
   gap: 18px;
 }
 #details fieldset { min-width: 0; border: none; margin: 0 0 28px; padding: 0; }
-#details legend, #details [role=status] {
+#details legend {
   margin: auto;
   padding-bottom: 16px;
   font: 2.35rem/1.15 'Alex Brush', Georgia, serif;
@@ -266,7 +266,6 @@ p, h1, h2 { margin: 0; }
 .partner { display: block; padding: 10px 0 22px; cursor: pointer; }
 .partner input { accent-color: #512b38; width: 18px; height: 18px; vertical-align: middle; }
 .send {
-  display: block;
   margin: 12px auto;
   background: #512b38;
   color: #fff8eb;
@@ -274,8 +273,70 @@ p, h1, h2 { margin: 0; }
   font: italic 1.15rem Georgia, serif;
   border: 3px double #d2bb97;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  min-width: 12rem;
+  min-height: 54px;
 }
-.send:disabled { opacity: .7; cursor: wait; }
+.send:disabled { cursor: wait; }
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid #fff8eb50;
+  border-top-color: #ffdfab;
+  border-radius: 50%;
+  animation: sending .8s linear infinite;
+}
+@keyframes sending { to { transform: rotate(360deg); } }
+
+/* Keep the reply on the same marble as the invitation. */
+#root:has(#details[data-status="sent"]:not([hidden])) {
+  background: url('/textures/marble-ivory.webp') center / cover;
+}
+#root:has(#details[data-status="sent"]:not([hidden])) .stage {
+  background: transparent;
+}
+#stationery:has([data-status="sent"]) { background: transparent; }
+#details[data-status="sent"] {
+  width: min(94%, 443px);
+  margin: 0 auto;
+  padding: 20px 12px 44px;
+  background: none;
+  box-shadow: none;
+  outline: none;
+}
+.thank-you { animation: received .55s ease-out both; }
+@keyframes received {
+  from { opacity: 0; transform: translateY(10px); }
+}
+.love-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #916936;
+}
+.love-letter::before, .love-letter::after {
+  content: "";
+  width: 22%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #ad8348);
+}
+.love-letter::after { transform: scaleX(-1); }
+.thank-you h2 {
+  margin: 18px 0 4px;
+  font: 400 clamp(3.3rem, 12vw, 4.3rem)/1 'Alex Brush', Georgia, serif;
+}
+.thank-you p { font: 1.13rem/1.5 Georgia, serif; text-wrap: balance; }
+#details[data-status="sent"] .details-link {
+  margin-top: 16px;
+  font-size: .9rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner, .thank-you { animation: none; }
+}
 @media (max-width: 420px) {
   #details fieldset:not([hidden]) { grid-template-columns: 1fr; }
 }

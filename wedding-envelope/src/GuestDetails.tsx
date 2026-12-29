@@ -86,10 +86,20 @@ export function GuestDetails() {
   return <>
     <button className="details-link" ref={trigger} aria-expanded={open} aria-controls="details"
       onClick={toggle}>A few details before the big day…</button>
-    {createPortal(<section id="details" ref={sheet} hidden={hidden}
+    {createPortal(<section id="details" ref={sheet} hidden={hidden} data-status={status}
       inert={!open} tabIndex={-1} aria-label="Guest information">
-      {status === 'sent' ? <p role="status">Thank you! A little more love is on its way.</p> :
-        <form onSubmit={submit}>
+      {status === 'sent' ? <div className="thank-you" role="status">
+        <div className="love-letter" aria-hidden="true">
+          <svg width="48" height="36" viewBox="0 0 48 36" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <rect x="2" y="3" width="44" height="30" rx="2" />
+            <path d="M3 4 24 20 45 4M3 32 19 17M45 32 29 17" />
+            <path fill="#773747" stroke="none" d="M24 25C9 15 21 10 24 16C27 10 39 15 24 25Z" />
+          </svg>
+        </div>
+        <h2>Thank you!</h2>
+        <p>A little more love is on its way.</p>
+      </div> :
+        <form onSubmit={submit} aria-busy={sending}>
           <fieldset disabled={sending}>
             <legend>Your details</legend>
             {names()}
@@ -112,7 +122,10 @@ export function GuestDetails() {
             {names(true)}
           </fieldset>
           {status === 'error' && <p role="alert">We couldn’t confirm delivery. Please try again or email contact@ambikevin.ca.</p>}
-          <button className="send" disabled={sending}>{sending ? 'Sending…' : 'Send with love'}</button>
+          <button className="send" disabled={sending} aria-live="polite">
+            {sending && <span className="spinner" aria-hidden="true" />}
+            {sending ? 'Sending…' : 'Send with love'}
+          </button>
         </form>}
       <button className="details-link" onClick={toggle}>Back to the invitation</button>
     </section>, host)}
